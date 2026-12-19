@@ -42,6 +42,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // «غيمة» is a separate app in /ghayma/ with its own service worker.
+        navigateFallbackDenylist: [/\/ghayma\//],
+        globIgnores: ['ghayma/**'],
       },
     }),
   ],

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>غيمة</title>
+<meta name="theme-color" content="#534AB7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="غيمة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3fd,#141322);--card:light-dark(#ffffff,#1f1d33);--ink:light-dark(#1d1a3a,#eceaff);--mute:light-dark(#6b6790,#a9a5cc);--line:light-dark(#e3e0f7,#33304f);--main:#534AB7;--rain:light-dark(#cecbf6,#3c3489);--rainInk:light-dark(#3c3489,#eeedfe);--pred:light-dark(#eeedfe,#2a2650);--risk:light-dark(#fac775,#854f0b);--riskInk:light-dark(#633806,#faeeda);--danger:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 12px}
+h1{margin:0;font-size:28px;line-height:1.05;display:flex;gap:8px;align-items:center;color:var(--main)}
+:root[data-theme=dark] h1,:root:not([data-theme=light]) h1{color:light-dark(#534AB7,#afa9ec)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #7f77dd;outline-offset:2px}
+.icon{border:0;width:44px;padding:0;color:var(--mute)}
+.card{background:var(--card);border-radius:24px;padding:18px 16px;margin-bottom:14px}
+.hero{text-align:center;padding:6px 0 4px}
+.ring{width:170px;height:170px;border-radius:50%;border:12px solid var(--rain);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:44px;line-height:1;color:var(--rainInk)}
+.ring span{font-size:14px;color:var(--mute)}
+.sub{margin:12px 0 0;color:var(--mute)}
+.sub strong{color:var(--ink);display:block;font-size:18px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.primary{background:var(--main);color:#fff;border:0;font-weight:500}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.nav strong{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid .h{font-size:12px;color:var(--mute);padding:4px 0}
+.d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;position:relative}
+.d.o{visibility:hidden}
+button.d{border:0;min-height:0;padding:0;font:inherit;color:inherit;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opts{display:grid;gap:10px}
+.d.fut{opacity:.45}
+.d.on.fut,.d.on,.d.pred.fut{opacity:1}
+.d.rain{background:var(--rain);color:var(--rainInk);font-weight:500}
+.d.pred{background:light-dark(#e6f1fb,#0c447c);color:light-dark(#0c447c,#e6f1fb)}
+.d.on.hi{background:#e24b4a;color:#fff;font-weight:700}
+.d.on.risk{background:#ef9f27;color:#412402}
+.d.on.mid{background:#fac775;color:#412402}
+.d.on.low{background:#97c459;color:#173404}
+.d.on.rain{opacity:.55}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lg[hidden]{display:none}
+.lg span{font-size:12px;padding:3px 10px;border-radius:999px;font-weight:500}
+.grid .d{cursor:default}
+
+.d.today{outline:2px solid var(--main);outline-offset:-2px}
+.toggle{width:100%;margin-top:14px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px}
+h2{font-size:18px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:14px;padding:10px 12px}
+.stat span{font-size:13px;color:var(--mute);display:block}
+.stat b{font-size:20px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li div{flex:1}
+li small{color:var(--mute);display:block}
+.empty{color:var(--mute);font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(10,8,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:90vh;overflow:auto}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:90px;direction:ltr}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin:6px 0 0}
+.danger{color:var(--danger);border-color:var(--danger)}
+@media(prefers-reduced-motion:no-preference){.d{transition:background .2s}}
+.tag{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.mscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 8% 18px;margin:0 -16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mscroll::-webkit-scrollbar{display:none}
+.mcard{flex:0 0 84%;scroll-snap-align:center;scroll-snap-stop:always;background:light-dark(#fffefb,#25223d);border:1px solid var(--line);border-radius:22px;padding:12px 10px 6px;box-shadow:0 14px 30px rgba(40,30,120,.14);transform-origin:50% 100%;will-change:transform}
+.mlabel{margin:0 0 8px;text-align:center;font-weight:500;font-size:15px}
+.hint{text-align:center;font-size:12px;color:var(--mute);margin:0}
+.alert{background:light-dark(#fff4e0,#3a2a10);border:1px solid light-dark(#fac775,#854f0b);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.alert[hidden]{display:none}
+.alert p{margin:0}#alertList{margin:0;padding:0 18px 0 0;list-style:disc}#alertList li{border:0;display:list-item;padding:2px 0;font-weight:500}
+.alert.lv3{background:light-dark(#fcebeb,#501313);border:2px solid #e24b4a}.alert.lv3 #alertSub{color:light-dark(#a32d2d,#f7c1c1);font-weight:700}
+.alert.lv1{background:light-dark(#eef4fb,#0c2a4a);border-color:light-dark(#b5d4f4,#185fa5)}.asub{font-size:14px;color:var(--mute);margin-top:4px!important}
+.alert button{margin-top:10px;min-height:38px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:14px}
+.bars:empty{display:none}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.bar i{display:block;width:100%;max-width:26px;background:var(--rain);border-radius:6px 6px 2px 2px}
+.bar span{font-size:11px;color:var(--mute)}
+.d.flash{animation:fl .5s}@keyframes fl{50%{transform:scale(1.25)}}
+.top{display:flex;align-items:center;gap:16px}
+.top .ring{width:118px;height:118px;border-width:9px;flex:none}
+.top .ring b{font-size:34px}.top .ring span{font-size:12px}
+.top .tx{flex:1}.top .sub{margin:0;text-align:start}.top .sub strong{font-size:17px}
+.nx{margin:10px 0 0;display:flex;flex-direction:column}.nx span{font-size:13px;color:var(--mute)}.nx b{font-size:17px;color:var(--rainInk)}
+.top .note{margin-top:4px;font-size:12px}
+.more summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;min-height:28px;align-items:center}
+.more summary::after{content:'⌄';color:var(--mute)}.more[open] summary{margin-bottom:12px}
+.more summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>غيمة</h1>
+  <button class="icon" id="openSet" aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<div class="alert" id="alert" role="status" hidden>
+  <ul id="alertList"></ul>
+  <p class="asub" id="alertSub"></p>
+  <div class="row" style="margin-top:6px"><button id="alertOk">حسنًا</button><button id="pregYes" hidden>أنا حامل</button></div>
+</div>
+<section class="card top">
+  <div class="ring"><span id="ringTop">اليوم</span><b id="ringNum">–</b><span id="ringBot">من الشهر</span></div>
+  <div class="tx">
+    <p class="sub" id="sub">المسي يوم بداية المطر في التقويم</p>
+    <p class="nx"><span>المطر القادم</span><b id="nxRange">–</b></p>
+    <p id="nxDays" hidden></p>
+    <p class="note" id="nxAcc"></p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="nav">
+    <button class="icon" id="prev" aria-label="الشهر السابق">›</button>
+    <strong id="monthName"></strong>
+    <button class="icon" id="next" aria-label="الشهر التالي">‹</button>
+  </div>
+  <div class="mscroll" id="mscroll" aria-label="الأشهر"></div>
+  <button class="toggle" id="toggle" aria-pressed="false">إظهار أيام الخطر</button>
+  <div class="lg" id="lg" hidden><span style="background:#e24b4a;color:#fff">عالٍ</span><span style="background:#ef9f27;color:#412402">متوسط</span><span style="background:#fac775;color:#412402">منخفض</span><span style="background:#97c459;color:#173404">منخفض جدًا</span></div>
+  <p class="note" id="dayInfo" style="font-weight:500;color:var(--ink)"></p>
+  <p class="note" id="riskNote" hidden></p>
+</section>
+
+<details class="card more">
+  <summary>التفاصيل</summary>
+  <div class="stats">
+    <div class="stat"><span>متوسط طول الشهر</span><b id="stCycle">–</b></div>
+    <div class="stat"><span>متوسط أيام المطر</span><b id="stLen">–</b></div>
+  </div>
+  <div class="bars" id="bars" aria-label="أطوال آخر الأشهر"></div>
+  <p class="note" id="cmp" hidden></p>
+  <h2 style="margin-top:16px">السجل</h2>
+  <ul id="hist"></ul>
+  <p class="note" id="sync">البيانات محفوظة في هذا الهاتف.</p>
+</details>
+</main>
+
+<div class="sheet" id="sheetDay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dyTitle">
+    <h2 id="dyTitle"></h2>
+    <div class="opts" id="dyOpts"></div>
+    <div class="row"><button id="dyCancel">إلغاء</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheetDate" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h2 id="dTitle">بدأ المطر</h2>
+    <label for="dStart">يوم البداية</label>
+    <input type="date" id="dStart">
+    <div id="endWrap"><label for="dEnd">يوم النهاية (اتركيه فارغًا إن لم يتوقف بعد)</label><input type="date" id="dEnd"></div>
+    <p class="err" id="dErr"></p>
+    <div class="row"><button class="primary" id="dSave">حفظ</button><button id="dCancel">إلغاء</button></div>
+    <div class="row" id="delRow" hidden><button class="danger" id="dDel">حذف هذا الشهر</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetSet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <h2 id="sTitle">الإعدادات</h2>
+    <p class="note">تُستعمل هذه الأرقام حتى تُسجَّل شهور كافية، ثم يحسب التطبيق من الشهور المسجلة.</p>
+    <label for="sCycle">طول الشهر المعتاد (أيام)</label>
+    <input type="number" id="sCycle" min="20" max="45" inputmode="numeric">
+    <label for="sLen">أيام المطر المعتادة</label>
+    <input type="number" id="sLen" min="2" max="10" inputmode="numeric">
+    <p class="err" id="sErr"></p>
+    <div class="row"><button class="primary" id="sSave">حفظ</button><button id="sCancel">إغلاق</button></div>
+    <h2 style="margin-top:22px">الحمل</h2>
+    <p class="note" id="pgNote"></p>
+    <div class="row"><button id="pgBtn"></button></div>
+    <h2 style="margin-top:22px">نسخة احتياطية</h2>
+    <p class="note">نسخة إضافية للاحتياط: انسخي النص واحفظيه، ثم الصقيه هنا لاسترجاع البيانات.</p>
+    <div class="row"><button id="bCopy">نسخ البيانات</button></div>
+    <label for="bText">لصق نسخة احتياطية</label>
+    <textarea id="bText"></textarea>
+    <p class="err" id="bErr"></p>
+    <div class="row"><button id="bLoad">استرجاع</button></div>
+    <div class="row"><button class="danger" id="bWipe">مسح كل البيانات</button></div>
+  </div>
+</div>
+
+<script>
+{
+const KEY='ghayma.v1';
+const AR_M=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const AR_D=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const tm=n=>n==2?'مرتين':n<=10?n+' مرات':n+' مرة';
+const nd=n=>n==1?'يوم واحد':n==2?'يومان':(n>=3&&n<=10?n+' أيام':n+' يومًا');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((parse(iso(b))-parse(iso(a)))/864e5);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const fmt=d=>AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
+const fmtS=d=>d.getDate()+' '+AR_M[d.getMonth()];
+
+let S={p:[],cycle:28,len:5,dis:[],preg:null};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.p))S={...S,...r}}catch(e){}
+let cloud=null,busy=false,again=false;
+async function push(){if(!cloud)return;if(busy){again=true;return}busy=true;
+  try{await cloud.set(JSON.parse(JSON.stringify(S)));setSync('ok')}catch(e){setSync('err')}
+  busy=false;if(again){again=false;push()}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+function setSync(k){const t={ok:'البيانات محفوظة في حسابك على Claude، ولا تضيع بضياع الهاتف. يستطيع أنيس الاطلاع عليها أيضًا.',local:'البيانات محفوظة في هذا الهاتف. احفظي نسخة احتياطية من الإعدادات بين حين وآخر.',err:'تعذّر الحفظ في الحساب الآن؛ البيانات محفوظة في الهاتف وسيُعاد المحاولة عند التعديل القادم.',wait:'جارٍ الاتصال بحسابك…'}[k];const el=document.getElementById('sync');if(el)el.textContent=t}
+async function connect(){
+  setSync('wait');
+  const timer=setTimeout(()=>{if(!cloud)setSync('local')},10000);
+  try{
+    if(!window.claude?.use){clearTimeout(timer);setSync('local');return}
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user){clearTimeout(timer);setSync('local');return}
+    const id=await user.id();if(!id){clearTimeout(timer);setSync('local');return}
+    const ref=db.doc('cycles/'+id);
+    const snap=await ref.get();clearTimeout(timer);
+    if(snap.exists){const d=snap.data();if(Array.isArray(d.p)){S={p:d.p.map(x=>({s:x.s,e:x.e||null})),cycle:+d.cycle||28,len:+d.len||5,dis:Array.isArray(d.dis)?d.dis.map(String):[],preg:d.preg&&typeof d.preg.start==='string'?{start:d.preg.start,end:typeof d.preg.end==='string'?d.preg.end:null}:null};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}cloud=ref;setSync('ok')}
+    else if(!snap.metadata?.fromCache){cloud=ref;if(S.p.length)await push();setSync('ok')}
+    else setSync('local');
+  }catch(e){clearTimeout(timer);setSync('local')}
+}
+let view=today();view=new Date(view.getFullYear(),view.getMonth(),1);
+let showRisk=false,editIdx=-1;
+
+function sorted(){S.p.sort((a,b)=>a.s<b.s?-1:1)}
+function model(){
+  sorted();
+  const t=today(),med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+  const eff=[],inter=[];
+  S.p.forEach(x=>{const s=parse(x.s),g=eff.length?diff(eff[eff.length-1],s):99,d=x.e?diff(s,parse(x.e))+1:1;if(g<15||(g<20&&d<=3&&x.e))inter.push(x);else eff.push(s)});
+  const PG=S.preg?parse(S.preg.start):null,pregNow=!!(S.preg&&!S.preg.end),PE=S.preg&&S.preg.end?parse(S.preg.end):null;
+  const tagged=[];for(let i=1;i<eff.length;i++){if(PG&&eff[i-1]<=PG&&eff[i]>PG)continue;tagged.push({c:diff(eff[i-1],eff[i]),post:!!(PE&&eff[i-1]>=PE)})}
+  const postC=tagged.filter(x=>x.post).map(x=>x.c),preC=PE?tagged.filter(x=>!x.post).map(x=>x.c):[];
+  const cycles=PE&&postC.length>=3?postC:tagged.map(x=>x.c);
+  const waitingPost=!!(PE&&eff.length&&eff[eff.length-1]<PE);
+  const recent=cycles.slice(-12);
+  let inl=recent;
+  if(recent.length>=3){const md=med(recent),mad=med(recent.map(c=>Math.abs(c-md)))||1;inl=recent.filter(c=>Math.abs(c-md)<=Math.max(4,3*mad));if(inl.length<2)inl=recent}
+  let ws=0,wt=0;inl.forEach((c,i)=>{ws+=c*(i+1);wt+=i+1});
+  const avg=inl.length?Math.round(ws/wt):+S.cycle;
+  const r6=cycles.slice(-6),range6=r6.length>=3?Math.max(...r6)-Math.min(...r6):0;
+  const irregular=range6>9;
+  /* prediction spread: her own variability blended with a prior of 3 days, shrinking as cycles accumulate */
+  const k0=inl.length,mu0=k0?inl.reduce((a,b)=>a+b,0)/k0:avg,ss=k0>=2?inl.reduce((a,b)=>a+(b-mu0)**2,0):0;
+  const sdBlend=Math.sqrt((9+ss)/(1+Math.max(0,k0-1))),sdPred=sdBlend*Math.sqrt(1+1/Math.max(1,k0));
+  let margin=Math.min(12,Math.max(1,Math.round(sdPred*1.3)));if(irregular)margin=Math.max(margin,Math.round(range6/2));if(PE&&postC.length<3)margin+=2;margin=Math.min(margin,14);
+  const kk=Math.min(8,Math.round(sdPred));
+  const lensAll=S.p.filter(x=>x.e&&!inter.includes(x)).map(x=>diff(parse(x.s),parse(x.e))+1).filter(n=>n>0&&n<=20);
+  const lens=lensAll.slice(-12);
+  const len=lens.length?Math.max(2,Math.min(8,Math.round(med(lens)))):+S.len;
+  const shortest=inl.length?Math.min(...inl):avg,longest=inl.length?Math.max(...inl):avg;
+  const last=eff.length?eff[eff.length-1]:null;
+  const n=cycles.length,hasPred=!!last&&!pregNow&&!waitingPost,hasRisk=!!last&&!pregNow&&!waitingPost,markPred=hasPred;
+  const cyc=[];
+  if(last&&!pregNow&&!waitingPost){let s=last;for(let k=0;k<14;k++){cyc.push(s);s=add(s,avg)}}
+  const risk=new Set(),hi=new Set(),ov=new Set(),near=new Set();
+  const pad=Math.max(2,Math.min(4,kk+1));
+  if(hasRisk)cyc.forEach(s=>{
+    const o=add(s,avg-14),a=add(o,-5-kk),b=add(o,1+kk);
+    ov.add(iso(o));
+    for(let d=a;d<=b;d=add(d,1))risk.add(iso(d));
+    for(let d=add(o,-2-Math.ceil(kk/2));d<=add(o,Math.floor(kk/2));d=add(d,1))hi.add(iso(d));
+    for(let i=1;i<=pad;i++){near.add(iso(add(a,-i)));near.add(iso(add(b,i)))}
+  });
+  const rain=new Set(),pred=new Set();
+  S.p.forEach(x=>{const s=parse(x.s);const e=x.e?parse(x.e):s;for(let d=s;d<=e;d=add(d,1))rain.add(iso(d))});
+  if(markPred)cyc.slice(1,4).forEach(s=>{for(let i=0;i<len;i++)pred.add(iso(add(s,i)))});
+  /* alerts: level 3 red, 2 orange, 1 info */
+  const al=[],L=S.p[S.p.length-1],wk=Math.floor(diff(new Date(2026,0,1),t)/7);
+  const A=(lv,id,txt)=>al.push({lv,id:lv>=3?id+'w'+wk:id,t:txt});
+  const openRaw=L&&!L.e,openDays=openRaw?diff(parse(L.s),t)+1:0;
+  if(openRaw&&openDays>=9&&openDays<=30)A(openDays>10?3:2,'o'+L.s,'المطر مستمر منذ '+nd(openDays)+'؟ إن توقف فالمسي يوم نهايته.');
+  const closed=S.p.filter(x=>x.e).slice(-6).map(x=>({s:x.s,d:diff(parse(x.s),parse(x.e))+1}));
+  const longP=closed.filter(x=>x.d>8);
+  if(longP.length){const lp=longP[longP.length-1];if(longP.length>=2||lp.d>14)A(3,'d'+lp.s,'المطر يطول أكثر من 8 أيام'+(longP.length>=2?' بشكل متكرر ('+tm(longP.length)+' مؤخرًا).':' (استمر '+nd(lp.d)+').'));else if(closed.slice(-3).includes(lp))A(2,'d'+lp.s,'استمر المطر الأخير '+nd(lp.d)+'، والطبيعي 8 أيام أو أقل.')}
+  const shortP=closed.slice(-4).filter(x=>x.d<=2);if(shortP.length>=2)A(1,'q'+shortP[shortP.length-1].s,'المطر قصير جدًا (يومان أو أقل) في '+shortP.length+' من آخر الأشهر.');
+  const recentInter=inter.filter(x=>diff(parse(x.s),t)<=183);
+  if(recentInter.length){const x=recentInter[recentInter.length-1];A(recentInter.length>=2?3:2,'g'+x.s,'نزل مطر بين موعدين'+(recentInter.length>=2?' أكثر من مرة خلال 6 أشهر.':' ('+fmtS(parse(x.s))+').'))}
+  const ab=r6.filter(c=>c<24||c>38);
+  if(r6.length){const c=r6[r6.length-1],k=iso(eff[eff.length-1]);
+    if(ab.length>=2)A(3,'f'+k,'أطوال الأشهر خارج الطبيعي (24 إلى 38 يومًا) '+tm(ab.length)+' مؤخرًا.');
+    else if(c<21||c>50)A(3,'f'+k,'جاء المطر بعد '+c+' يومًا، وهذا بعيد جدًا عن الطبيعي (24 إلى 38).');
+    else if(c<24||c>38)A(2,'f'+k,'جاء المطر بعد '+c+' يومًا، والطبيعي من 24 إلى 38.')}
+  if(pregNow){const pb=S.p.filter(x=>parse(x.s)>add(PG,14));if(pb.length)A(3,'pb'+pb[pb.length-1].s,'سُجّل نزول دم أثناء الحمل، وهذا يستدعي الاتصال بالطبيب.')}
+  else if(range6>9)A(range6>20?3:2,'v'+iso(last),'الأشهر غير منتظمة: من '+Math.min(...r6)+' إلى '+Math.max(...r6)+' يومًا.');
+  if(last&&!openRaw&&!pregNow&&!waitingPost){const since=diff(last,t)+1,late=diff(add(last,avg),t);
+    if(since>=90)A(3,'a'+iso(last),'لم ينزل المطر منذ '+nd(since)+'.');
+    else if(n>=1&&late>=5)A(late>21?3:2,'x'+iso(last),'تأخّر المطر '+nd(late)+' عن موعده. قد يكون حملًا، واختبار الحمل المنزلي يعطي نتيجة موثوقة غالبًا من الآن.')}
+  const seen=S.dis||[];
+  const alerts=al.filter(a=>!seen.includes(a.id)).sort((a,b)=>b.lv-a.lv);
+  const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  const trend=!PE&&cycles.length>=8?mean(cycles.slice(-4))-mean(cycles.slice(-8,-4)):0;
+  return{cyc,waitingPost,preAvg:mean(preC.slice(-6)),postAvg:postC.length>=2?mean(postC):null,trend,pregNow,PG,avg,margin,len,last,next:cyc[1]||null,risk,hi,near,ov,rain,pred,cycles:recent,shortest,longest,hasPred,hasRisk,irregular,alerts};
+}
+
+function render(){
+  const m=model(),t=today();
+  const open=S.p.length&&!S.p[S.p.length-1].e&&diff(parse(S.p[S.p.length-1].s),today())<=10;
+  if(m.pregNow){const dd=diff(m.PG,t),w=Math.floor(dd/7);$('ringTop').textContent='الأسبوع';$('ringNum').textContent=w;$('ringBot').textContent='من الحمل';$('sub').innerHTML='موعد الولادة التقريبي<strong></strong>';$('sub').querySelector('strong').textContent=fmt(add(m.PG,280))}
+  else if(m.waitingPost){$('ringTop').textContent='منذ الولادة';$('ringNum').textContent=diff(parse(S.preg.end),t);$('ringBot').textContent='يومًا';$('sub').textContent='بانتظار أول مطر بعد الحمل'}
+  else if(!m.last){$('ringNum').textContent='–';$('ringTop').textContent='اليوم';$('ringBot').textContent='من الشهر';$('sub').textContent='المسي يوم بداية المطر في التقويم'}
+  else{
+    let day=diff(m.last,t)+1;
+    let nx=m.next;while(nx&&nx<=t&&!open)nx=add(nx,m.avg);
+    if(open){$('ringTop').textContent='اليوم';$('ringNum').textContent=day;$('ringBot').textContent='من المطر';$('sub').innerHTML='المطر مستمر منذ<strong></strong>';$('sub').querySelector('strong').textContent=fmt(m.last)}
+    else if(!m.hasPred){$('ringTop').textContent='اليوم';$('ringNum').textContent=day;$('ringBot').textContent='منذ آخر مطر';$('sub').textContent='يبدأ التوقع بعد تسجيل شهرين'}
+    else if(diff(add(m.last,m.avg),t)>=1){const late=diff(add(m.last,m.avg),t);$('ringTop').textContent='اليوم';$('ringNum').textContent=day;$('ringBot').textContent='من الشهر';$('sub').innerHTML='المطر متأخر<strong></strong>';$('sub').querySelector('strong').textContent=nd(late)}
+    else{
+      if(day>m.avg)day=diff(add(nx,-m.avg),t)+1;
+      $('ringTop').textContent='اليوم';$('ringNum').textContent=day>0?day:'–';$('ringBot').textContent='من الشهر';
+      const left=diff(t,nx);
+      $('sub').innerHTML='المطر القادم متوقع'+(left>0?' بعد '+nd(left)+'':' اليوم')+'<strong></strong>';$('sub').querySelector('strong').textContent=fmt(nx);
+    }
+  }
+  $('toggle').hidden=m.pregNow;
+  if(m.pregNow){$('nxRange').textContent='متوقف أثناء الحمل';$('nxDays').textContent='يعود التوقع بعد تسجيل انتهاء الحمل من الإعدادات.';$('nxAcc').textContent=''}
+  else if(m.waitingPost){$('nxRange').textContent='بعد أول مطر';$('nxDays').textContent='يعود التوقع حين يعود المطر بعد الحمل.';$('nxAcc').textContent=''}
+  else if(!m.hasPred){$('nxRange').textContent='–';$('nxDays').textContent='سجّلي أول يوم مطر ليظهر التوقع.';$('nxAcc').textContent=''}
+  else{
+    let nx=m.next;while(nx&&nx<=t)nx=add(nx,m.avg);
+    if(open)nx=m.next;
+    const a=add(nx,-m.margin),b=add(nx,m.margin);
+    $('nxRange').textContent=fmtS(a)+' – '+fmtS(b);
+    $('nxDays').textContent='الأرجح أن يبدأ '+fmt(nx)+'، ويستمر نحو '+nd(m.len)+' حتى '+fmtS(add(nx,m.len-1))+'.';
+    const n=m.cycles.length;
+    const lvl=m.irregular?'أقل لأن الأشهر غير منتظمة':n>=9?'عالية':n>=6?'جيدة':n>=3?'متوسطة':n>=1?'ضعيفة':'أولية';
+    $('nxAcc').textContent='الدقة: '+lvl;
+  }
+  const ab=$('alert'),top=m.alerts.slice(0,3),lv=top.length?top[0].lv:0;ab.hidden=!top.length;
+  if(top.length){ab.className='alert lv'+lv;$('alertList').innerHTML='';top.forEach(a=>{const li=document.createElement('li');li.textContent=a.t;$('alertList').append(li)});
+    $('alertSub').textContent=lv>=3?'مهم: أخبري أنيس اليوم، فقد يلزم مراجعة الطبيب.':lv==2?'يُستحسن أن تخبري أنيس ليطّلع على الأمر.':'للعلم فقط.';
+    ab.dataset.ids=top.map(a=>a.id).join(' ')}
+  $('pregYes').hidden=!top.some(a=>/^[xa]/.test(a.id));
+  $('bars').innerHTML=m.cycles.slice(-8).map(c=>'<div class="bar"><i style="height:'+Math.max(8,Math.min(100,(c-15)/30*100))+'%"></i><span>'+c+'</span></div>').join('');
+  const cm=$('cmp');let ct='';
+  if(m.preAvg&&m.postAvg){const d=m.postAvg-m.preAvg;ct='قبل الحمل '+m.preAvg+' يومًا، وبعده '+m.postAvg+(Math.abs(d)<=2?' (لم تتغير تقريبًا)':d>0?' (أطول بـ'+d+')':' (أقصر بـ'+(-d)+')')}
+  else if(Math.abs(m.trend)>=3)ct='صارت الأشهر الأخيرة '+(m.trend>0?'أطول':'أقصر')+' بـ'+nd(Math.abs(m.trend))+' مقارنة بما قبلها';
+  cm.hidden=!ct;cm.textContent=ct;
+  $('stCycle').textContent=m.hasPred?nd(m.avg)+'':'–';$('stLen').textContent=nd(m.len)+'';
+  M=m;drawStack();
+  riskUI();
+  const list=S.p.map((x,i)=>({x,i})).reverse();
+  $('hist').innerHTML=list.length?list.map(({x,i})=>{
+    const s=parse(x.s),n=x.e?diff(s,parse(x.e))+1:null;
+    return '<li><div>'+fmtS(s)+' '+s.getFullYear()+' ← '+(x.e?fmtS(parse(x.e)):'مستمر')+'<small>'+(n?n+' أيام':'لم يتوقف بعد')+'</small></div><button data-i="'+i+'">عرض</button></li>';
+  }).join(''):'<li class="empty">لا شيء مسجل بعد.</li>';
+}
+
+function openDate(mode,i){
+  editIdx=i;$('dErr').textContent='';
+  const t=iso(today());
+  if(mode==='start'){$('dTitle').textContent='بدأ المطر';$('dStart').value=t;$('dEnd').value='';$('endWrap').hidden=true;$('dStart').disabled=false;$('delRow').hidden=true}
+  else if(mode==='end'){const p=S.p[i];$('dTitle').textContent='توقف المطر';$('dStart').value=p.s;$('dStart').disabled=true;$('dEnd').value=t;$('endWrap').hidden=false;$('delRow').hidden=true}
+  else{const p=S.p[i];$('dTitle').textContent='تعديل';$('dStart').value=p.s;$('dStart').disabled=false;$('dEnd').value=p.e||'';$('endWrap').hidden=false;$('delRow').hidden=false;$('dDel').textContent='حذف هذا الشهر';$('dDel').dataset.c=''}
+  $('sheetDate').hidden=false;$('sheetDate').dataset.mode=mode;
+}
+function closeSheets(){$('sheetDate').hidden=true;$('sheetSet').hidden=true;$('sheetDay').hidden=true}
+
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=parse(S.p[+b.dataset.i].s);view=new Date(d.getFullYear(),d.getMonth(),1);render();$('mscroll').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});$('dayInfo').textContent='المسي أي يوم لتعديله'});
+$('dCancel').addEventListener('click',closeSheets);
+[$('dStart'),$('dEnd')].forEach(x=>x.addEventListener('input',()=>$('dErr').textContent=''));
+$('dSave').addEventListener('click',()=>{
+  const mode=$('sheetDate').dataset.mode,s=$('dStart').value,e=$('dEnd').value;
+  if(!s){$('dErr').textContent='اختاري يوم البداية.';return}
+  if(s>iso(today())){$('dErr').textContent='يوم البداية لا يمكن أن يكون في المستقبل.';return}
+  if(e&&e<s){$('dErr').textContent='يوم النهاية يجب أن يكون بعد يوم البداية.';return}
+  if(e&&diff(parse(s),parse(e))>14){$('dErr').textContent='المدة أطول من 15 يومًا، تأكدي من التاريخ.';return}
+  const clash=S.p.some((x,i)=>i!==editIdx&&Math.abs(diff(parse(x.s),parse(s)))<10);
+  if(clash){$('dErr').textContent='يوجد تسجيل قريب جدًا من هذا التاريخ.';return}
+  if(mode==='start'){const last=S.p[S.p.length-1];if(last&&!last.e){const l=diff(parse(last.s),parse(s));last.e=iso(add(parse(last.s),Math.min(Math.max(l-1,0),9)))}S.p.push({s,e:null})}
+  else{S.p[editIdx]={s,e:e||null}}
+  sorted();save();closeSheets();const d=parse(s);view=new Date(d.getFullYear(),d.getMonth(),1);render();
+});
+$('dDel').addEventListener('click',()=>{
+  const b=$('dDel');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى للتأكيد';return}
+  S.p.splice(editIdx,1);save();closeSheets();render();
+});
+let M=null;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=RM?0:430;
+const ms=n=>new Date(view.getFullYear(),view.getMonth()+n,1);
+function monthHTML(v){
+  const m=M,t=today();
+  let h='<p class="mlabel">'+AR_M[v.getMonth()]+' '+v.getFullYear()+'</p><div class="grid">'+['أح','إث','ثل','أر','خم','جم','سب'].map(x=>'<span class="h">'+x+'</span>').join('');
+  for(let i=0;i<v.getDay();i++)h+='<span class="d o"></span>';
+  const days=new Date(v.getFullYear(),v.getMonth()+1,0).getDate();
+  for(let i=1;i<=days;i++){
+    const d=new Date(v.getFullYear(),v.getMonth(),i),k=iso(d);let c='d';
+    if(m.rain.has(k))c+=' rain';else if(m.pred.has(k))c+=' pred';else if(m.hi.has(k))c+=' hi';else if(m.risk.has(k))c+=' risk';else if(m.hasRisk&&d>=m.last)c+=m.near.has(k)?' mid':' low';
+    if(k===iso(t))c+=' today';
+    if(k>iso(t))c+=' fut';
+    h+='<button type="button" class="'+c+'" data-k="'+k+'">'+i+'</button>';
+  }
+  return h+'</div>';
+}
+const SPAN=18;let built=null;
+function drawStack(){
+  const sc=$('mscroll'),keep=iso(view);
+  let h='';for(let n=-SPAN;n<=SPAN;n++){const v=ms(n);h+='<div class="mcard" data-m="'+iso(v)+'">'+monthHTML(v)+'</div>'}
+  const base=iso(view);sc.innerHTML=h;built=base;
+  const c=sc.querySelector('[data-m="'+keep+'"]');if(c)sc.scrollLeft+=c.getBoundingClientRect().left+c.offsetWidth/2-(sc.getBoundingClientRect().left+sc.clientWidth/2);
+  shape();if(showRisk)riskUI();
+}
+let ticking=false;
+function shape(){
+  const sc=$('mscroll'),r=sc.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
+  sc.querySelectorAll('.mcard').forEach(c=>{const b=c.getBoundingClientRect();const p=(b.left+b.width/2-cx)/b.width;const a=Math.min(Math.abs(p),1.4);
+    if(Math.abs(p)<bd){bd=Math.abs(p);best=c}
+    if(a>1.3){c.style.transform='';return}
+    c.style.transform=RM?'':'translateY('+(a*18)+'px) scale('+(1-a*.1)+') rotate('+(p*-4)+'deg)';c.style.opacity=1-a*.35});
+  if(best){const v=parse(best.dataset.m);if(iso(v)!==iso(view)){view=v}$('monthName').textContent=AR_M[v.getMonth()]+' '+v.getFullYear();
+    const i=[...sc.children].indexOf(best);if(i<4||i>sc.children.length-5){clearTimeout(window.__rb);window.__rb=setTimeout(drawStack,250)}}
+  ticking=false;
+}
+$('mscroll').addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(shape)}},{passive:true});
+addEventListener('resize',()=>requestAnimationFrame(shape));
+$('mscroll').addEventListener('click',e=>{const x=e.target.closest('.d[data-k]');if(!x)return;if(x.classList.contains('on'))dayTap(x);else openDay(x.dataset.k)});
+let dk=null;
+function inP(k){return S.p.findIndex(x=>k>=x.s&&k<=(x.e||iso(today())))}
+function openDay(k){
+  if(k>iso(today())){$('dayInfo').textContent='هذا اليوم لم يأتِ بعد، المسي يومًا قبل اليوم أو اليوم نفسه.';return}
+  dk=k;const i=inP(k);
+  $('dyTitle').textContent=fmt(parse(k));
+  const prior=S.p.some(x=>x.s<k&&diff(parse(x.s),parse(k))<=15);
+  const opts=i>=0?[['s','بدأ المطر هنا'],['e','توقف المطر هنا'],['r','إزالة هذا اليوم'],['x','حذف هذا المطر كله']]:[['s','بدأ المطر هنا']].concat(prior?[['e','توقف المطر هنا']]:[]).concat([['a','يوم مطر فقط']]);
+  $('dyOpts').innerHTML=opts.map(([a,t])=>'<button type="button" data-a="'+a+'"'+(a==='s'?' class="primary"':a==='x'?' class="danger"':'')+'>'+t+'</button>').join('');
+  $('sheetDay').hidden=false;
+}
+$('dyCancel').addEventListener('click',closeSheets);
+$('dyOpts').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!dk)return;const a=b.dataset.a,k=dk,t=iso(today());let msg='';
+  if(a==='x'){if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى للتأكيد';return}S.p.splice(inP(k),1);msg='حُذف هذا المطر'}
+  else if(a==='r'||a==='a'){closeSheets();toggleDay(k);return}
+  else if(a==='s'){
+    const i=inP(k);
+    if(i>=0)S.p[i].s=k;
+    else S.p.push({s:k,e:null});
+    msg='بدأ المطر '+fmtS(parse(k))+'. المسي يوم النهاية لتكتمل الأيام بينهما.';
+  }else if(a==='e'){
+    let i=inP(k);if(i<0){i=-1;S.p.forEach((x,j)=>{if(x.s<k&&diff(parse(x.s),parse(k))<=15)i=j})}
+    if(i<0)return;S.p[i].e=k;
+    const nx=S.p[i+1];if(nx&&nx.s<=k)S.p.splice(i+1,1);
+    msg='توقف المطر '+fmtS(parse(k));
+  }
+  sorted();save();closeSheets();render();$('dayInfo').textContent=msg;
+});
+function toggleDay(k){
+  if(k>iso(today())){$('dayInfo').textContent='لا يمكن تسجيل يوم لم يأتِ بعد.';return}
+  const wasOpen=S.p.length&&!S.p[S.p.length-1].e,lastS=S.p.length?S.p[S.p.length-1].s:null;
+  const set=new Set();
+  S.p.forEach(x=>{const s=parse(x.s),e=x.e?parse(x.e):s;for(let d=s;d<=e;d=add(d,1))set.add(iso(d))});
+  const had=set.has(k);if(had)set.delete(k);else set.add(k);
+  const days=[...set].sort(),P=[];
+  days.forEach(d=>{const l=P[P.length-1];if(l&&diff(parse(l.e),parse(d))===1)l.e=d;else P.push({s:d,e:d})});
+  if(wasOpen&&P.length){const l=P[P.length-1];if(l.s===lastS&&l.e===l.s)l.e=null}
+  S.p=P;save();render();
+  $('dayInfo').textContent=fmt(parse(k))+(had?': أُزيل من المطر':': سُجّل يوم مطر');
+  
+}
+$('pregYes').addEventListener('click',()=>{const m=model();if(!m.last)return;S.preg={start:iso(m.last),end:null};save();render()});
+function pgUI(){const on=S.preg&&!S.preg.end;$('pgNote').textContent=on?'الحمل مسجّل منذ '+fmtS(parse(S.preg.start))+'. التوقعات وأيام الخطر متوقفة.':'سجّليه هنا لإيقاف التوقعات والتنبيهات أثناء الحمل.';$('pgBtn').textContent=on?'انتهى الحمل':'أنا حامل';$('pgBtn').dataset.c=''}
+$('pgBtn').addEventListener('click',()=>{const b=$('pgBtn'),on=S.preg&&!S.preg.end;if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى للتأكيد';return}
+  if(on)S.preg={start:S.preg.start,end:iso(today())};else{const m=model();if(!m.last){$('sErr').textContent='سجّلي آخر مطر أولًا.';return}S.preg={start:iso(m.last),end:null}}
+  save();pgUI();render()});
+$('alertOk').addEventListener('click',()=>{S.dis=[...(S.dis||[]),...$('alert').dataset.ids.split(' ')].slice(-80);save();render()});
+function step(n){const sc=$('mscroll'),c=sc.querySelector('[data-m="'+iso(ms(n))+'"]');if(c)c.scrollIntoView({behavior:RM?'auto':'smooth',inline:'center',block:'nearest'})}
+$('prev').addEventListener('click',()=>step(-1));
+$('next').addEventListener('click',()=>step(1));
+$('toggle').addEventListener('click',()=>{showRisk=!showRisk;riskUI(true)});
+let RK=null;
+function riskUI(fresh){
+  const on=showRisk&&M&&M.hasRisk;
+  if(!on)RK=null;else if(!RK||fresh){
+    const a=iso(view),b=iso(new Date(view.getFullYear(),view.getMonth()+1,0));RK=[];
+    M.cyc.forEach(s=>{const e=iso(add(s,M.avg-1));if(iso(s)<=b&&e>=a)RK.push([iso(s),e])});
+    if(!RK.length&&M.cyc.length)RK.push([iso(M.cyc[0]),iso(add(M.cyc[0],M.avg-1))]);
+  }
+  $('mscroll').querySelectorAll('.d[data-k]').forEach(d=>{const k=d.dataset.k;d.classList.toggle('on',!!RK&&RK.some(([x,y])=>k>=x&&k<=y))});
+  $('toggle').textContent=showRisk?'إخفاء أيام الخطر':'إظهار أيام الخطر';
+  $('toggle').setAttribute('aria-pressed',showRisk);
+  $('lg').hidden=!on;
+  const rn=$('riskNote');rn.hidden=!showRisk;rn.textContent=!on?'المسي يوم بداية آخر مطر أولًا.':M.cycles.length<3?'تقريبي فقط، ويصبح أدق مع كل شهر تسجّلينه.':'لا يوجد يوم بلا خطر تمامًا.';
+  if(!showRisk)$('dayInfo').textContent='';
+}
+const LV={hi:'خطر عالٍ',risk:'خطر متوسط',mid:'خطر منخفض',low:'خطر منخفض جدًا',rain:'يوم مطر',pred:'مطر متوقع'};
+function dayTap(x){
+  if(!showRisk)return;
+  const lv=['rain','pred','hi','risk','mid','low'].find(c=>x.classList.contains(c));
+  const d=parse(x.dataset.k);
+  $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
+}
+$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
+$('sCancel').addEventListener('click',closeSheets);
+$('sSave').addEventListener('click',()=>{
+  const c=+$('sCycle').value,l=+$('sLen').value;
+  if(!(c>=20&&c<=45)){$('sErr').textContent='طول الشهر بين 20 و45 يومًا.';return}
+  if(!(l>=2&&l<=10)){$('sErr').textContent='أيام المطر بين 2 و10.';return}
+  S.cycle=c;S.len=l;save();closeSheets();render();
+});
+$('bCopy').addEventListener('click',async()=>{
+  const txt=JSON.stringify({p:S.p,cycle:S.cycle,len:S.len,dis:S.dis||[],preg:S.preg||null});
+  try{await navigator.clipboard.writeText(txt);$('bErr').textContent='تم النسخ.'}catch(e){$('bText').value=txt;$('bErr').textContent='انسخي النص من المربع يدويًا.'}
+});
+$('bText').addEventListener('input',()=>$('bErr').textContent='');
+$('bLoad').addEventListener('click',()=>{
+  try{const r=JSON.parse($('bText').value);if(!Array.isArray(r.p)||!r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e))))throw 0;
+    S={p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:r.preg.end||null}:null};save();closeSheets();render()}
+  catch(e){$('bErr').textContent='النص غير صالح.'}
+});
+$('bWipe').addEventListener('click',()=>{
+  const b=$('bWipe');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى لمسح كل شيء';return}
+  S={p:[],cycle:28,len:5,dis:[],preg:null};save();closeSheets();render();
+});
+connect();
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
