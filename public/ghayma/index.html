@@ -109,6 +109,7 @@ textarea{min-height:90px;direction:ltr}
 .more summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;min-height:28px;align-items:center}
 .more summary::after{content:'⌄';color:var(--mute)}.more[open] summary{margin-bottom:12px}
 .more summary::-webkit-details-marker{display:none}
+.code{font:700 20px/1.4 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;margin:8px 0;user-select:all}
 </style>
 </head>
 <body>
@@ -192,7 +193,15 @@ textarea{min-height:90px;direction:ltr}
     <h2 style="margin-top:22px">الحمل</h2>
     <p class="note" id="pgNote"></p>
     <div class="row"><button id="pgBtn"></button></div>
-    <h2 style="margin-top:22px">نسخة احتياطية</h2>
+    <h2 style="margin-top:22px">رمز الاسترجاع</h2>
+    <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق. احفظي هذا الرمز خارج الهاتف (أرسليه لأنيس مثلًا)، فبه تستعيدين كل شيء على هاتف جديد.</p>
+    <p class="code" id="rcCode" dir="ltr"></p>
+    <div class="row"><button id="rcCopy" hidden>نسخ الرمز</button></div>
+    <label for="rcIn">استرجاع البيانات برمز على هذا الهاتف</label>
+    <input type="text" id="rcIn" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+    <p class="err" id="rcErr"></p>
+    <div class="row"><button id="rcLoad">استرجاع</button></div>
+    <h2 style="margin-top:22px">نسخة احتياطية يدوية</h2>
     <p class="note">نسخة إضافية للاحتياط: انسخي النص واحفظيه، ثم الصقيه هنا لاسترجاع البيانات.</p>
     <div class="row"><button id="bCopy">نسخ البيانات</button></div>
     <label for="bText">لصق نسخة احتياطية</label>
@@ -222,27 +231,53 @@ const fmtS=d=>d.getDate()+' '+AR_M[d.getMonth()];
 
 let S={p:[],cycle:28,len:5,dis:[],preg:null};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.p))S={...S,...r}}catch(e){}
-let cloud=null,busy=false,again=false;
-async function push(){if(!cloud)return;if(busy){again=true;return}busy=true;
-  try{await cloud.set(JSON.parse(JSON.stringify(S)));setSync('ok')}catch(e){setSync('err')}
+// Cloud copy: Firebase project of the «بثينة» app, REST only. A private account per
+// recovery code (email+password both derived from the code), data at users/<uid>/ghayma/state.
+const FB={key:'AIzaSyAY5EMIL1QKs46N8AX9D5OMYc0l-Mbq6TE',proj:'bothaina-9f4b4',dom:'codes.ghayma.invalid'};
+const AKEY='ghayma.acct',TKEY='ghayma.t';
+const CODE_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode(){let c='';while(c.length<12)for(const b of crypto.getRandomValues(new Uint8Array(32)))if(b<248&&c.length<12)c+=CODE_AB[b%31];return c}
+const cleanCode=x=>String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const okCode=c=>c.length===12&&[...c].every(x=>CODE_AB.includes(x));
+const fmtCode=c=>c.match(/.{1,4}/g).join('-');
+let acct=null;try{acct=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
+let tok=null,busy=false,again=false,lastUp=null;
+const localT=()=>+(localStorage.getItem(TKEY)||0);
+const hasData=()=>S.p.length>0||!!S.preg;
+async function fbAuth(code,create){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(create?'signUp':'signInWithPassword')+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:code.toLowerCase()+'@'+FB.dom,password:code,returnSecureToken:true})});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'auth');
+  return{uid:j.localId,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000-120000}}
+async function token(){if(tok&&tok.exp>Date.now())return tok;tok=await fbAuth(acct.code,false);return tok}
+const docUrl=uid=>'https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents/users/'+uid+'/ghayma/state';
+async function cloudGet(t){const r=await fetch(docUrl(t.uid),{headers:{Authorization:'Bearer '+t.id}});if(r.status===404)return null;if(!r.ok)throw new Error('get');
+  const f=(await r.json()).fields||{};return{data:JSON.parse(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}}
+async function cloudPut(t){const now=localT()||Date.now();
+  const r=await fetch(docUrl(t.uid),{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(clean(S))},t:{integerValue:String(now)},v:{integerValue:'1'}}})});
+  if(!r.ok)throw new Error('put')}
+function clean(r){return{p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
+const valid=r=>r&&Array.isArray(r.p)&&r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e)));
+async function ensureAcct(){if(acct)return;const c=newCode();tok=await fbAuth(c,true);acct={code:c,uid:tok.uid};localStorage.setItem(AKEY,JSON.stringify(acct))}
+async function push(){if(!hasData()&&!acct)return;if(busy){again=true;return}busy=true;setSync('wait');
+  try{await ensureAcct();await cloudPut(await token());lastUp=new Date();setSync('ok')}catch(e){tok=null;setSync('err')}
   busy=false;if(again){again=false;push()}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
-function setSync(k){const t={ok:'البيانات محفوظة في حسابك على Claude، ولا تضيع بضياع الهاتف. يستطيع أنيس الاطلاع عليها أيضًا.',local:'البيانات محفوظة في هذا الهاتف. احفظي نسخة احتياطية من الإعدادات بين حين وآخر.',err:'تعذّر الحفظ في الحساب الآن؛ البيانات محفوظة في الهاتف وسيُعاد المحاولة عند التعديل القادم.',wait:'جارٍ الاتصال بحسابك…'}[k];const el=document.getElementById('sync');if(el)el.textContent=t}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(Date.now()))}catch(e){}push()};
+function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+  const t={ok:'نسخة من بياناتك محفوظة في السحابة'+(lastUp?' (آخر رفع '+hm(lastUp)+')':'')+'، فلا تضيع بضياع الهاتف. رمز الاسترجاع في الإعدادات.',
+    local:'البيانات محفوظة في هذا الهاتف، وتُرفع نسخة منها إلى السحابة بعد تسجيل أول مطر.',
+    err:'لم تُرفع النسخة الآن (ربما لا يوجد إنترنت). البيانات محفوظة في الهاتف وستُرفع تلقائيًا لاحقًا.',
+    wait:'جارٍ رفع نسخة إلى السحابة…'}[k];
+  const el=$('sync');if(el)el.textContent=t;codeUI()}
+function codeUI(){const el=$('rcCode');if(!el)return;el.textContent=acct?fmtCode(acct.code):'يظهر الرمز بعد تسجيل أول مطر.';$('rcCopy').hidden=!acct}
 async function connect(){
+  if(!acct){setSync(hasData()?'wait':'local');if(hasData())push();return}
   setSync('wait');
-  const timer=setTimeout(()=>{if(!cloud)setSync('local')},10000);
-  try{
-    if(!window.claude?.use){clearTimeout(timer);setSync('local');return}
-    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!db||!user){clearTimeout(timer);setSync('local');return}
-    const id=await user.id();if(!id){clearTimeout(timer);setSync('local');return}
-    const ref=db.doc('cycles/'+id);
-    const snap=await ref.get();clearTimeout(timer);
-    if(snap.exists){const d=snap.data();if(Array.isArray(d.p)){S={p:d.p.map(x=>({s:x.s,e:x.e||null})),cycle:+d.cycle||28,len:+d.len||5,dis:Array.isArray(d.dis)?d.dis.map(String):[],preg:d.preg&&typeof d.preg.start==='string'?{start:d.preg.start,end:typeof d.preg.end==='string'?d.preg.end:null}:null};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}cloud=ref;setSync('ok')}
-    else if(!snap.metadata?.fromCache){cloud=ref;if(S.p.length)await push();setSync('ok')}
-    else setSync('local');
-  }catch(e){clearTimeout(timer);setSync('local')}
+  try{const t=await token(),c=await cloudGet(t);
+    if(c&&valid(c.data)&&(c.t>localT()||(!hasData()&&c.data.p.length))){S=clean(c.data);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(c.t))}catch(e){}lastUp=new Date(c.t);render();setSync('ok')}
+    else await push();
+  }catch(e){tok=null;setSync('err')}
 }
+addEventListener('online',()=>{if(acct||hasData())push()});
 let view=today();view=new Date(view.getFullYear(),view.getMonth(),1);
 let showRisk=false,editIdx=-1;
 
@@ -512,7 +547,7 @@ function dayTap(x){
   const d=parse(x.dataset.k);
   $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
 }
-$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
+$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
 $('sCancel').addEventListener('click',closeSheets);
 $('sSave').addEventListener('click',()=>{
   const c=+$('sCycle').value,l=+$('sLen').value;
@@ -533,6 +568,22 @@ $('bLoad').addEventListener('click',()=>{
 $('bWipe').addEventListener('click',()=>{
   const b=$('bWipe');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى لمسح كل شيء';return}
   S={p:[],cycle:28,len:5,dis:[],preg:null};save();closeSheets();render();
+});
+$('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fmtCode(acct.code));$('rcErr').textContent='تم نسخ الرمز.'}catch(e){$('rcErr').textContent='انسخي الرمز يدويًا من الأعلى.'}});
+$('rcIn').addEventListener('input',()=>{$('rcErr').textContent='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع'});
+$('rcLoad').addEventListener('click',async()=>{
+  const c=cleanCode($('rcIn').value),b=$('rcLoad');
+  if(!okCode(c)){$('rcErr').textContent='الرمز 12 حرفًا ورقمًا، مثل ABCD-EFGH-JK23.';return}
+  if(acct&&acct.code===c){$('rcErr').textContent='هذا رمز هذا الهاتف نفسه.';return}
+  if(hasData()&&!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى: ستُستبدل بيانات هذا الهاتف';return}
+  b.disabled=true;$('rcErr').textContent='جارٍ الاسترجاع…';
+  try{const t=await fbAuth(c,false),d=await cloudGet(t);
+    if(!d||!valid(d.data)){$('rcErr').textContent='لا توجد بيانات محفوظة بهذا الرمز.';return}
+    acct={code:c,uid:t.uid};tok=t;localStorage.setItem(AKEY,JSON.stringify(acct));
+    S=clean(d.data);localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(d.t));lastUp=new Date(d.t);
+    setSync('ok');closeSheets();render()}
+  catch(e){$('rcErr').textContent=/INVALID|NOT_FOUND|PASSWORD/.test(e.message)?'الرمز غير صحيح.':'تعذّر الاتصال، تأكدي من الإنترنت ثم أعيدي المحاولة.'}
+  finally{b.disabled=false;b.dataset.c='';b.textContent='استرجاع'}
 });
 connect();
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
